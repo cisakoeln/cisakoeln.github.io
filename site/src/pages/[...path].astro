@@ -84,7 +84,8 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
             <p class="links">
               {next.link ? <a class="button" href={next.link} rel="noopener" target="_blank">{s.register}</a>
                          : <a class="button" href={itemUrl(lang, next)}>{s.readMore}</a>}
-              <a class="button light" href={BOT_URL} rel="noopener" target="_blank">{s.openBot}</a>
+              {/* opens the bot, turns reminders on and shows this event */}
+              <a class="button light" href={`${BOT_URL}?start=r_${next.slug}`} rel="noopener" target="_blank">{s.openBot}</a>
             </p>
           </div>
         </section>
