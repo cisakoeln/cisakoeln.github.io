@@ -131,3 +131,9 @@ img.art-d { display: none !important; }
 .ico { width: 22px; height: 22px; object-fit: contain; flex: none; }
 .button .ico { width: 20px; height: 20px; background: #fff7ea; border-radius: 50%; padding: 2px; }
 .socials { display: flex; gap: 22px; flex-wrap: wrap; }
+
+/* Big screens and TVs: scale the whole page up so it reads from the sofa, keeping the same layout */
+@media (min-width: 1800px) { html { zoom: 1.2; } }
+@media (min-width: 2300px) { html { zoom: 1.5; } }
+@media (min-width: 3000px) { html { zoom: 1.9; } }
+@media (min-width: 3600px) { html { zoom: 2.2; } }
