@@ -1,16 +1,18 @@
 ---
 // Artwork with a dark-mode twin: /uploads/art/x.png -> /uploads/art/dark/x.png, /logo-cisa.png -> /logo-cisa-dark.png.
-// The browser shows whichever matches the reader's light/dark setting.
+// Both are in the page; CSS shows the one that matches the page's light/dark state (system setting or the switch),
+// so the pictures always agree with the page. The hidden one is not downloaded.
 interface Props { src: string; alt?: string; class?: string; width?: number; height?: number; lazy?: boolean }
-const { src, alt = "", class: cls, width, height, lazy = true } = Astro.props;
+const { src, alt = "", class: cls = "", width, height, lazy = true } = Astro.props;
 const dark = src.includes("/uploads/art/") ? src.replace("/uploads/art/", "/uploads/art/dark/")
   : src.endsWith("/logo-cisa.png") ? src.replace("/logo-cisa.png", "/logo-cisa-dark.png") : "";
+const loading = lazy ? "lazy" : undefined;
 ---
 {dark ? (
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset={dark} data-dark />
-    <img class={cls} src={src} alt={alt} width={width} height={height} loading={lazy ? "lazy" : undefined} decoding="async" />
-  </picture>
+  <>
+    <img class={`${cls} art-l`} src={src} alt={alt} width={width} height={height} loading={loading} decoding="async" />
+    <img class={`${cls} art-d`} src={dark} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+  </>
 ) : (
-  <img class={cls} src={src} alt={alt} width={width} height={height} loading={lazy ? "lazy" : undefined} decoding="async" />
+  <img class={cls} src={src} alt={alt} width={width} height={height} loading={loading} decoding="async" />
 )}

@@ -17,20 +17,12 @@ const { label } = Astro.props;
   (() => {
     const root = document.documentElement;
     const dark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-    // artwork has light and dark twins in <picture>; point them at the chosen theme
-    const syncArt = () => {
-      if (!root.dataset.theme) return;
-      document.querySelectorAll('picture source[data-dark]').forEach((s) => { s.media = root.dataset.theme === "dark" ? "all" : "not all"; });
-    };
-    document.addEventListener("DOMContentLoaded", syncArt);
-    syncArt();
     document.addEventListener("click", (e) => {
       const b = e.target.closest && e.target.closest("button.theme");
       if (!b) return;
       const next = dark() ? "light" : "dark";
       root.dataset.theme = next;
       try { localStorage.setItem("theme", next); } catch {}
-      syncArt();
     });
   })();
 </script>

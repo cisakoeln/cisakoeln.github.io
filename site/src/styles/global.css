@@ -115,3 +115,12 @@ p { margin: 0 0 1em; }
 :root[data-theme="dark"] .button.light { background: transparent; color: #f0c5cd; box-shadow: inset 0 0 0 1.5px #b3354b, inset 0 0 0 4px var(--bg), inset 0 0 0 5px #e0b75e; }
 :root[data-theme="dark"] .button.light:hover { background: #1b1f1c; }
 
+
+/* Light/dark twins of the artwork: show the one that matches the page */
+img.art-d { display: none !important; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) img.art-l { display: none !important; }
+  :root:not([data-theme="light"]) img.art-d { display: block !important; }
+}
+:root[data-theme="dark"] img.art-l { display: none !important; }
+:root[data-theme="dark"] img.art-d { display: block !important; }
