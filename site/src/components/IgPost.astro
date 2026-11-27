@@ -1,0 +1,114 @@
+---
+// A blog post shown like an Instagram post: account header, square media (swipe for more),
+// caption with the account name, then the author's name and the date. No likes, no comments.
+import type { Item, Lang } from "../lib/content";
+import { titleFor, bodyFor, renderBody, excerpt, asset, unbase } from "../lib/content";
+import { t, itemUrl, fmtYMD } from "../lib/i18n";
+import { statSync } from "node:fs";
+import Art from "./Art.astro";
+import Icon from "./Icon.astro";
+interface Props { item: Item; lang: Lang; full?: boolean }
+const { item, lang, full = false } = Astro.props;
+const s = t(lang);
+const ACCOUNT = "cisa.uni.koeln";
+const bigEnough = (src: string) => { try { return statSync(`public${unbase(src)}`).size > 20_000; } catch { return false; } };
+const media = [
+  ...item.videos.map((src) => ({ type: "video", src })),
+  ...item.images.filter(bigEnough).map((src) => ({ type: "image", src })),
+];
+const body = bodyFor(item, lang);
+const title = titleFor(item, lang);
+const href = itemUrl(lang, item);
+const short = excerpt(body.text, 120);
+const more = lang === "fa" ? "بیشتر" : lang === "de" ? "mehr" : "more";
+---
+<article class="ig">
+  <header class="ig-head">
+    <span class="avatar"><Art src={asset("/logo-cisa.png")} alt="" /></span>
+    <a class="account" href={full ? undefined : href}>{ACCOUNT}</a>
+  </header>
+
+  <div class="ig-media">
+    {media.length > 0 ? (
+      <div class="track" data-count={media.length}>
+        {media.map((m) => m.type === "video"
+          ? <video src={m.src} controls playsinline preload="metadata"></video>
+          : <img src={m.src} alt={title} loading="lazy" decoding="async" />)}
+      </div>
+    ) : item.thumb ? (
+      <div class="track single art"><Art src={item.thumb} alt={title} /></div>
+    ) : (
+      <div class="track single art"><Icon item={item} size={96} /></div>
+    )}
+    {media.length > 1 && (
+      <>
+        <span class="count" aria-hidden="true">1/{media.length}</span>
+        <div class="dots" aria-hidden="true">{media.map((_, i) => <i class={i === 0 ? "on" : ""}></i>)}</div>
+      </>
+    )}
+  </div>
+
+  <div class="ig-caption">
+    {body.translated && <p class="translated">({s.translated})</p>}
+    {full ? (
+      <div class="text" dir={body.translated ? undefined : "rtl"}>
+        <p><b class="account">{ACCOUNT}</b> <strong>{title}</strong></p>
+        <Fragment set:html={renderBody(body.text)} />
+      </div>
+    ) : (
+      <p class="text" dir={body.translated ? undefined : "rtl"}>
+        <b class="account">{ACCOUNT}</b> <a class="title" href={href}>{title}</a>
+        {short && <> {short} <a class="more-link" href={href}>{more}</a></>}
+      </p>
+    )}
+    <footer class="ig-foot">
+      {item.byline && <p class="name">{item.byline}</p>}
+      <p class="date">{fmtYMD(item.published, lang)}</p>
+    </footer>
+  </div>
+</article>
+
+<script>
+  // update the dots and the 1/3 counter while swiping through photos
+  document.querySelectorAll<HTMLElement>(".ig .track[data-count]").forEach((track) => {
+    const box = track.parentElement!;
+    const dots = box.querySelectorAll(".dots i");
+    const count = box.querySelector(".count");
+    const n = Number(track.dataset.count);
+    track.addEventListener("scroll", () => {
+      const i = Math.round(Math.abs(track.scrollLeft) / track.clientWidth);
+      dots.forEach((d, k) => d.classList.toggle("on", k === i));
+      if (count) count.textContent = `${i + 1}/${n}`;
+    }, { passive: true });
+  });
+</script>
+
+<style>
+  .ig { width: 100%; max-width: 470px; margin-inline: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .ig-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: #fff; display: grid; place-items: center; overflow: hidden; flex: none; }
+  .avatar :global(img) { width: 26px; height: 26px; object-fit: contain; }
+  .account { font-weight: 700; font-size: .88rem; color: var(--ink); direction: ltr; unicode-bidi: isolate; }
+  .ig-media { position: relative; background: var(--sand); }
+  .track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; aspect-ratio: 1 / 1; }
+  .track::-webkit-scrollbar { display: none; }
+  .track > img, .track > video { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: center; background: #000; }
+  .track > img { background: var(--sand); }
+  .single { display: grid; place-items: center; overflow: hidden; }
+  .art { background: var(--bg); }
+  .art :global(img) { width: 78%; height: 78%; object-fit: contain; }
+  .count { position: absolute; top: 12px; inset-inline-end: 12px; font-size: .75rem; color: #fff; background: rgb(0 0 0 / 55%); padding: 2px 8px; border-radius: 999px; direction: ltr; }
+  .dots { position: absolute; bottom: 10px; left: 0; right: 0; display: flex; justify-content: center; gap: 4px; }
+  .dots i { width: 6px; height: 6px; border-radius: 50%; background: rgb(255 255 255 / 55%); }
+  .dots i.on { background: #fff; }
+  .ig-caption { padding: 10px 14px 12px; font-size: .92rem; line-height: 1.75; }
+  .ig-caption p { margin: 0 0 .5em; }
+  .text :global(p) { margin: 0 0 .7em; overflow-wrap: anywhere; }
+  .text .title, .text strong { color: var(--ink); font-weight: 600; }
+  .more-link { color: var(--muted); }
+  .translated { font-size: .78rem; color: var(--muted); }
+  .ig-foot { margin-top: 8px; }
+  .ig-foot p { margin: 0; }
+  .name { font-size: .78rem; color: var(--muted); }
+  .date { font-size: .72rem; color: var(--muted); letter-spacing: .02em; }
+</style>

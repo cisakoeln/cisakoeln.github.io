@@ -10,6 +10,7 @@ import type { Item, Lang } from "../lib/content";
 import { all, upcoming, past, titleFor, bodyFor, renderBody, excerpt, isOver, asset, unbase } from "../lib/content";
 import Icon from "../components/Icon.astro";
 import Card from "../components/Card.astro";
+import IgPost from "../components/IgPost.astro";
 import Art from "../components/Art.astro";
 import rosette from "../components/rosette.txt?raw";
 import { LANGS, t, url, itemUrl, fmtDate, fmtPublished, fmtYMD, BOT_URL, CHANNEL_URL, EMAIL, INSTAGRAM_URL } from "../lib/i18n";
@@ -152,8 +153,15 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
 
   {view === "news" && (
     <section class="wrap section">
-      <h1>{s.nav.news}</h1>
-      <div class="tiles">{all("posts").map((p) => <NewsCard item={p} lang={lang} />)}</div>
+      <h1 class="center">{s.nav.news}</h1>
+      <div class="feed">{all("posts").map((p) => <IgPost item={p} lang={lang} />)}</div>
+    </section>
+  )}
+
+  {view === "post" && item && (
+    <section class="wrap section">
+      <p class="feed-back"><a class="back" href={url(lang, "blog")}>{s.nav.news}</a></p>
+      <IgPost item={item} lang={lang} full />
     </section>
   )}
 
@@ -175,7 +183,7 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
     </section>
   )}
 
-  {item && body && (
+  {item && body && view !== "post" && (
     <article class="wrap section detail">
       <p><a class="back" href={view === "event" && isOver(item, now) ? url(lang, "events", "past") : url(lang, section!)}>{view === "event" && isOver(item, now) ? s.past : navLabel}</a></p>
 
@@ -281,6 +289,8 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
   .sign p { margin: 0; line-height: 1.6; }
   .sign-date { font-size: .82rem; color: var(--muted); }
   .sign-name { font-size: .78rem; color: var(--muted); }
+  .feed { display: flex; flex-direction: column; gap: 36px; margin-top: 28px; }
+  .feed-back { max-width: 470px; margin: 0 auto 14px; }
   .past-link { margin-top: 40px; }
   .past-list { list-style: none; padding: 0; margin: 24px 0 0; border-top: 1px solid var(--line); max-width: 760px; }
   .past-list li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
