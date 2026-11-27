@@ -1,0 +1,12 @@
+---
+import type { Item, Lang } from "../lib/content";
+import { titleFor, bodyFor, excerpt, isOver } from "../lib/content";
+import { t, fmtDate, itemUrl } from "../lib/i18n";
+import Card from "./Card.astro";
+interface Props { event: Item; lang: Lang }
+const { event: e, lang } = Astro.props;
+const s = t(lang);
+const when = fmtDate(e.start!, lang, e.timeKnown) + (e.timeKnown ? "" : ` · ${s.timeTba}`);
+---
+<Card item={e} href={itemUrl(lang, e)} title={titleFor(e, lang)} meta={when}
+      text={e.place || excerpt(bodyFor(e, lang).text, 90)} dim={isOver(e)} />

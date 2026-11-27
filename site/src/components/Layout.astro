@@ -1,0 +1,119 @@
+---
+import "../styles/global.css";
+import type { Lang } from "../lib/content";
+import { asset } from "../lib/content";
+import { LANGS, T, t, url, BOT_URL, CHANNEL_URL, EMAIL, INSTAGRAM_URL } from "../lib/i18n";
+import rosette from "./rosette.txt?raw";
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  /** the same page in each language, e.g. { fa: "/events/", en: "/en/events/", de: "/de/events/" } */
+  alts: Record<Lang, string>;
+  section?: string;
+  image?: string;
+}
+const { lang, title, description, alts, section, image } = Astro.props;
+const s = t(lang);
+const pageTitle = title ? `${title} | ${s.name}` : `${s.name}: ${s.fullName}`;
+const desc = description ?? s.tagline;
+const nav = [
+  ["events", s.nav.events],
+  ["news", s.nav.news],
+  ["podcast", s.nav.podcast],
+  ["photos", s.nav.photos],
+  ["about", s.nav.about],
+] as const;
+const ogImage = new URL(image ?? asset("/og.png"), Astro.site).href;
+---
+<!doctype html>
+<html lang={lang} dir={s.dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="icon" href={asset("/favicon.png")} type="image/png" />
+    <meta name="theme-color" content="#1E4D33" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:type" content="website" />
+    {LANGS.map((l) => <link rel="alternate" hreflang={l} href={new URL(alts[l], Astro.site).href} />)}
+  </head>
+  <body>
+    <a class="skip" href="#main">{lang === "fa" ? "رفتن به محتوا" : lang === "de" ? "Zum Inhalt" : "Skip to content"}</a>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="brand" href={url(lang)} aria-label={s.fullName}>
+          <img class="logo" src={asset("/logo-cisa.png")} alt={s.name} width="56" height="56" />
+        </a>
+        <nav class="langs" aria-label="Language">
+          {LANGS.map((l) => (
+            <a href={alts[l]} lang={l} aria-current={l === lang ? "true" : undefined}>{T[l].langName}</a>
+          ))}
+        </nav>
+      </div>
+      <nav class="wrap main-nav" aria-label="Main">
+        {nav.map(([key, label]) => (
+          <a href={url(lang, key)} aria-current={section === key ? "page" : undefined}>{label}</a>
+        ))}
+      </nav>
+    </header>
+
+    <main id="main"><slot /></main>
+
+    <footer class="site-footer">
+      <div class="wrap foot">
+        <div class="foot-brand">
+          <img class="logo small" src={asset("/logo-cisa.png")} alt="" width="44" height="44" />
+          <div>
+            <strong>{s.fullName}</strong>
+            <p class="muted">{s.footerNote}</p>
+          </div>
+        </div>
+        <div class="foot-links">
+          <a class="more" href={BOT_URL} rel="noopener" target="_blank">{s.openBot}</a>
+          <a class="more" href={CHANNEL_URL} rel="noopener" target="_blank">{s.channel}</a>
+          <a class="more" href={INSTAGRAM_URL} rel="noopener" target="_blank">Instagram</a>
+          <a class="more ltr" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        </div>
+
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .skip { position: absolute; inset-inline-start: 8px; top: -60px; background: var(--ink); color: var(--bg); padding: 8px 14px; z-index: 10; }
+  .skip:focus { top: 8px; }
+  .site-header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 8px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); min-width: 0; }
+  .brand:hover { text-decoration: none; }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
+  .brand-text strong { font-size: 1.1rem; font-weight: 700; }
+  .brand-text small { color: var(--muted); font-size: .76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .logo { width: 56px; height: 56px; object-fit: contain; display: block; }
+  .logo.small { width: 44px; height: 44px; }
+  .mark { width: 30px; height: 30px; flex: none; color: var(--madder); }
+  .mark svg { width: 100%; height: 100%; }
+  .mark.small { width: 26px; height: 26px; }
+  .langs { display: flex; gap: 14px; flex: none; font-size: .82rem; }
+  .langs a { color: var(--muted); }
+  .langs a[aria-current] { color: var(--ink); font-weight: 600; }
+  .main-nav { display: flex; gap: 26px; overflow-x: auto; padding-block: 6px 12px; scrollbar-width: none; }
+  .main-nav::-webkit-scrollbar { display: none; }
+  .main-nav a { white-space: nowrap; color: var(--ink); font-size: .95rem; padding-bottom: 4px; border-bottom: 1px solid transparent; }
+  .main-nav a:hover { text-decoration: none; border-bottom-color: var(--line); }
+  .main-nav a[aria-current] { border-bottom-color: var(--ink); }
+  .site-footer { border-top: 1px solid var(--line); margin-top: 24px; padding-block: 44px 36px; background: var(--sand); font-size: .9rem; }
+  .foot { display: grid; gap: 18px; }
+  .foot-brand { display: flex; gap: 12px; align-items: flex-start; }
+  .foot-brand p { margin: 2px 0 0; font-size: .85rem; }
+  .foot-links { display: flex; gap: 24px; flex-wrap: wrap; }
+  .legal { display: flex; gap: 20px; font-size: .82rem; }
+  .legal a { color: var(--muted); }
+  @media (max-width: 520px) { .brand-text small { display: none; } .main-nav { gap: 20px; } }
+</style>

@@ -1,0 +1,54 @@
+---
+// Podcast episode as a player: artwork, play button, track bar, where to listen.
+// Play opens the episode on Spotify/Apple/Castbox (no embedded players, so no third-party cookies).
+import type { Item, Lang } from "../lib/content";
+import { titleFor } from "../lib/content";
+import { fmtPublished, itemUrl, digits } from "../lib/i18n";
+interface Props { episode: Item; lang: Lang; number?: number }
+const { episode: ep, lang, number } = Astro.props;
+const word = lang === "fa" ? "قسمت" : lang === "de" ? "Folge" : "Episode";
+const show = lang === "fa" ? "سیزاکست" : "CISA Cast";
+const main = ep.links[0];
+const art = ep.images[0] || ep.thumb;
+const listen = lang === "fa" ? "پخش" : lang === "de" ? "Abspielen" : "Play";
+---
+<article class="player">
+  <a class="cover" href={itemUrl(lang, ep)} tabindex="-1" aria-hidden="true">
+    {art ? <img src={art} alt="" loading="lazy" decoding="async" /> : null}
+  </a>
+  <div class="meta">
+    <span class="show">{show}{number ? ` · ${word} ${digits(number, lang)}` : ""}</span>
+    <h3><a href={itemUrl(lang, ep)}>{titleFor(ep, lang)}</a></h3>
+    <span class="date">{fmtPublished(ep.published, lang)}</span>
+  </div>
+  <div class="deck">
+    {main ? (
+      <a class="play" href={main.url} rel="noopener" target="_blank" aria-label={`${listen}: ${main.label}`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+      </a>
+    ) : null}
+    <div class="track" aria-hidden="true"><span></span></div>
+  </div>
+  <div class="where">
+    {ep.links.map((l) => <a href={l.url} rel="noopener" target="_blank">{l.label}</a>)}
+  </div>
+</article>
+
+<style>
+  .player { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; box-shadow: 0 1px 3px rgb(0 0 0 / 5%); display: flex; flex-direction: column; gap: 12px; }
+  .cover { display: block; background: #fff; border-radius: 7px; }
+  .cover img { width: 100%; aspect-ratio: 16 / 10; object-fit: contain; }
+  .meta { padding: 0 6px; display: flex; flex-direction: column; gap: 2px; }
+  .show { font-size: .8rem; font-weight: 700; color: var(--madder); }
+  h3 { margin: 0; font-size: 1.08rem; font-weight: 600; }
+  h3 a { color: var(--ink); }
+  .date { font-size: .8rem; color: var(--muted); }
+  .deck { display: flex; align-items: center; gap: 14px; padding: 0 6px; }
+  .play { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--madder); display: grid; place-items: center; box-shadow: 0 4px 10px rgb(142 27 44 / 30%); }
+  .play:hover { text-decoration: none; filter: brightness(1.1); }
+  .play svg { width: 24px; height: 24px; fill: #f3ead8; }
+  [dir="rtl"] .play svg { transform: scaleX(-1); }
+  .track { flex: 1; height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .track span { display: block; width: 0; height: 100%; background: var(--green); }
+  .where { display: flex; gap: 16px; flex-wrap: wrap; padding: 4px 6px 2px; font-size: .86rem; font-weight: 600; border-top: 1px solid var(--line); padding-top: 10px; }
+</style>

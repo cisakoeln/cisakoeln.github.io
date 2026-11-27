@@ -1,0 +1,39 @@
+---
+// Real event photos only, in a plain even grid. Click to see a photo bigger.
+import type { Lang } from "../lib/content";
+import { t } from "../lib/i18n";
+interface Props { photos: { src: string; caption: string }[]; lang: Lang }
+const { photos, lang } = Astro.props;
+const s = t(lang);
+---
+<div class="photos">
+  {photos.map((p) => (
+    <figure>
+      <a href={p.src} class="open" data-caption={p.caption}><img src={p.src} alt={`${s.photoOf}: ${p.caption}`} loading="lazy" decoding="async" /></a>
+      <figcaption class="muted">{p.caption}</figcaption>
+    </figure>
+  ))}
+</div>
+<dialog class="viewer"><form method="dialog"><button aria-label="Close">×</button></form><img alt="" /></dialog>
+
+<script>
+  const box = document.querySelector<HTMLDialogElement>(".viewer");
+  document.querySelectorAll<HTMLAnchorElement>("a.open").forEach((a) => a.addEventListener("click", (e) => {
+    if (!box) return;
+    e.preventDefault();
+    box.querySelector("img")!.src = a.href;
+    box.showModal();
+  }));
+  box?.addEventListener("click", (e) => { if (e.target === box) box.close(); });
+</script>
+
+<style>
+  .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 40px 24px; }
+  figure { margin: 0; }
+  img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--sand); }
+  figcaption { font-size: .88rem; margin-top: 10px; }
+  .viewer { border: 0; padding: 0; background: transparent; max-width: 92vw; }
+  .viewer::backdrop { background: rgb(0 0 0 / 88%); }
+  .viewer img { max-height: 86vh; width: auto; aspect-ratio: auto; object-fit: contain; background: none; }
+  .viewer button { position: fixed; top: 12px; inset-inline-end: 18px; font-size: 2rem; background: none; border: 0; color: #fff; cursor: pointer; }
+</style>

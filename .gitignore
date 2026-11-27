@@ -1,0 +1,8 @@
+# The Telegram bot runs on its own machine and holds a private token: never publish it here
+telegram-bot/
+.env
+node_modules/
+dist/
+.astro/
+site/public/uploads/
+.DS_Store

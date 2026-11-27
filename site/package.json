@@ -1,0 +1,16 @@
+{
+  "name": "cisa-koeln-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-uploads.mjs",
+    "dev": "npm run sync && ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "build": "npm run sync && ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview"
+  },
+  "dependencies": {
+    "astro": "5.18.2",
+    "gray-matter": "4.0.3",
+    "@fontsource/vazirmatn": "5.3.0"
+  }
+}

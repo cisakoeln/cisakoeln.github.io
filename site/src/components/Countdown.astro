@@ -1,0 +1,90 @@
+---
+// Flip-clock countdown: days : hours : minutes : seconds. Each card flips when its number changes.
+import type { Item, Lang } from "../lib/content";
+import { t } from "../lib/i18n";
+interface Props { event: Item; lang: Lang }
+const { event, lang } = Astro.props;
+const s = t(lang);
+const units = [["d", s.days], ["h", s.hours], ["m", s.minutes], ["s", s.seconds]];
+---
+<div class="countdown" data-start={event.start!.toISOString()} data-end={event.end?.toISOString() ?? ""}
+     data-timeknown={event.timeKnown ? "1" : "0"} data-lang={lang}
+     data-happening={s.happening} data-over={s.over}>
+  <div class="clock" role="timer" aria-live="off">
+    {units.map(([u, label], i) => (
+      <>
+        {i > 0 && <span class="colon" aria-hidden="true">:</span>}
+        <div class="unit">
+          <div class="card"><b data-u={u}>--</b></div>
+          <span class="label">{label}</span>
+        </div>
+      </>
+    ))}
+  </div>
+  <p class="caption">{event.timeKnown ? s.startsIn : s.untilDay}</p>
+</div>
+
+<script>
+  const fmt = (n: number, lang: string) => {
+    const s = String(n).padStart(2, "0");
+    return lang === "fa" ? s.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[+d]) : s;
+  };
+  function tick() {
+    document.querySelectorAll<HTMLElement>(".countdown").forEach((el) => {
+      const start = new Date(el.dataset.start!).getTime();
+      const end = el.dataset.end ? new Date(el.dataset.end).getTime() : start + 4 * 3600e3;
+      const lang = el.dataset.lang!;
+      const now = Date.now();
+      const set = (u: string, v: number) => {
+        const b = el.querySelector<HTMLElement>(`[data-u="${u}"]`);
+        if (!b) return;
+        const text = fmt(v, lang);
+        if (b.textContent !== text) {
+          b.textContent = text;
+          const card = b.parentElement!;
+          card.classList.remove("flip");
+          void card.offsetWidth; // restart the flip
+          card.classList.add("flip");
+        }
+      };
+      if (now >= start) {
+        el.classList.add("done");
+        const cap = el.querySelector(".caption");
+        if (cap) cap.textContent = now < end ? el.dataset.happening! : el.dataset.over!;
+        ["d", "h", "m", "s"].forEach((u) => set(u, 0));
+        return;
+      }
+      const left = start - now;
+      set("d", Math.floor(left / 864e5));
+      set("h", Math.floor(left / 36e5) % 24);
+      set("m", Math.floor(left / 6e4) % 60);
+      set("s", Math.floor(left / 1e3) % 60);
+    });
+  }
+  tick();
+  setInterval(tick, 1000);
+</script>
+
+<style>
+  .countdown { display: inline-flex; flex-direction: column; align-items: center; gap: 14px; }
+  .clock { display: flex; align-items: flex-start; gap: 10px; }
+  .unit { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .card {
+    position: relative; min-width: clamp(68px, 15vw, 104px); padding: 10px 10px 12px;
+    background: #25345a; color: #f3ead8; border-radius: 10px;
+    box-shadow: 0 6px 14px rgb(37 52 90 / 25%), inset 0 -3px 0 rgb(0 0 0 / 18%);
+    perspective: 400px; text-align: center;
+  }
+  .card::after { /* the split in the middle of a flip card */
+    content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: rgb(0 0 0 / 28%);
+  }
+  .card b { display: block; font-size: clamp(2.4rem, 7vw, 3.8rem); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .flip b { animation: flip .35s ease-out; transform-origin: 50% 50%; }
+  @keyframes flip { from { transform: rotateX(-80deg); opacity: .3; } to { transform: rotateX(0); opacity: 1; } }
+  .colon { font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 700; color: #8e1b2c; line-height: 1.5; }
+  .label { font-size: .8rem; color: var(--muted); font-weight: 600; }
+  .caption { margin: 0; font-size: .95rem; color: var(--muted); font-weight: 600; }
+  .done .card { opacity: .5; }
+  @media (max-width: 420px) { .clock { gap: 5px; } .card { min-width: 58px; padding: 8px 6px 10px; } }
+  @media (prefers-reduced-motion: reduce) { .flip b { animation: none; } }
+</style>

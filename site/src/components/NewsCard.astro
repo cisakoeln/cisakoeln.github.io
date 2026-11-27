@@ -1,0 +1,10 @@
+---
+import type { Item, Lang } from "../lib/content";
+import { titleFor, bodyFor, excerpt } from "../lib/content";
+import { fmtPublished, itemUrl } from "../lib/i18n";
+import Card from "./Card.astro";
+interface Props { item: Item; lang: Lang }
+const { item, lang } = Astro.props;
+---
+<Card item={item} href={itemUrl(lang, item)} title={titleFor(item, lang)}
+      meta={fmtPublished(item.published, lang)} text={excerpt(bodyFor(item, lang).text, 110)} />

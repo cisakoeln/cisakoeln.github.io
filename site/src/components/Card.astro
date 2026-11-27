@@ -1,0 +1,44 @@
+---
+// Simple card: a picture on top (one symbol on a soft tinted square), title, a short line of text.
+import type { Item } from "../lib/content";
+import Icon from "./Icon.astro";
+interface Props { item: Item; href: string; title: string; text?: string; meta?: string; dim?: boolean }
+const { item, href, title, text, meta, dim = false } = Astro.props;
+const tint = { events: "t-green", posts: "t-blue", podcasts: "t-mix", gallery: "t-sand" }[item.kind];
+---
+<article class={`card ${dim ? "dim" : ""}`}>
+  <a class="pic" href={href} tabindex="-1" aria-hidden="true">
+    {item.images[0]
+      ? <img class="art photo" src={item.images[0]} alt="" loading="lazy" decoding="async" />
+      : item.thumb
+        ? <img class="art thumb" src={item.thumb} alt="" loading="lazy" decoding="async" />
+        : <div class={`art ${tint}`}><Icon item={item} size={72} /></div>}
+  </a>
+  <div class="txt">
+    {meta && <p class="meta">{meta}</p>}
+    <h3><a href={href}>{title}</a></h3>
+    {text && <p class="desc">{text}</p>}
+    <slot />
+  </div>
+</article>
+
+<style>
+  .card { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; box-shadow: 0 1px 3px rgb(0 0 0 / 5%); display: flex; flex-direction: column; }
+  .pic { display: block; }
+  .art { aspect-ratio: 16 / 10; border-radius: 7px; display: grid; place-items: center; }
+  .photo { width: 100%; object-fit: cover; }
+  .thumb { width: 100%; object-fit: contain; background: #fff; }
+  .t-green { background: linear-gradient(135deg, #f4efe4 0%, #e3eee6 100%); }
+  .t-blue { background: linear-gradient(135deg, #f4efe4 0%, #e1eeee 100%); }
+  .t-mix { background: linear-gradient(135deg, #e3eee6 0%, #e1ecee 100%); }
+  .t-sand { background: linear-gradient(135deg, #f7f3ea 0%, #efe7d6 100%); }
+  @media (prefers-color-scheme: dark) {
+    .t-green, .t-blue, .t-mix, .t-sand { background: linear-gradient(135deg, #1a1f1c 0%, #1d2a24 100%); }
+  }
+  .dim .art { filter: grayscale(.8); opacity: .75; }
+  .txt { padding: 14px 6px 6px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .meta { margin: 0; font-size: .82rem; color: var(--muted); }
+  h3 { margin: 0; font-size: 1.12rem; font-weight: 600; }
+  h3 a { color: var(--ink); }
+  .desc { margin: 0; font-size: .92rem; color: var(--muted); line-height: 1.7; }
+</style>

@@ -1,0 +1,58 @@
+---
+// Simple line symbols (24×24, 1.5 stroke). One per topic; falls back to the section's symbol.
+import type { Item } from "../lib/content";
+interface Props { item?: Item; name?: string; size?: number }
+const { item, name, size = 44 } = Astro.props;
+
+const P: Record<string, string> = {
+  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="1"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  news: '<path d="M5 4.5h14v15H5z"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/>',
+  mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>',
+  photo: '<rect x="3.5" y="5.5" width="17" height="13" rx="1"/><circle cx="9" cy="10.5" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5L20 17"/>',
+  pomegranate: '<path d="M12 6.5c-4.4 0-7.5 3.3-7.5 7.2C4.5 17.6 7.8 20.5 12 20.5s7.5-2.9 7.5-6.8C19.5 9.8 16.4 6.5 12 6.5z"/><path d="M10 6.8 9.5 3.8l1.6 1.2L12 3.5l.9 1.5 1.6-1.2-.5 3"/><circle cx="10" cy="13" r=".6"/><circle cx="13.5" cy="12" r=".6"/><circle cx="12" cy="15.5" r=".6"/><circle cx="14.8" cy="15" r=".6"/>',
+  mountain: '<path d="M2.5 19.5 9 8.5l4 6.5 2.5-3.5 6 8z"/><path d="M7.4 11.2 9 12.5l1.6-1.3"/>',
+  film: '<rect x="3.5" y="5" width="17" height="14" rx="1"/><path d="M7.5 5v14M16.5 5v14M3.5 9h4M3.5 15h4M16.5 9h4M16.5 15h4"/>',
+  thread: '<circle cx="9" cy="9" r="5"/><path d="M6.5 6.8c1.6.6 3.5 2.6 4.6 4.6M5.2 10.2c1.5 0 3.3 1 4.4 2.6"/><path d="M13.5 12.5 20 19M18 20.5l2.5-2.5"/>',
+  columns: '<path d="M3.5 9 12 4l8.5 5zM4.5 20h15M5 18h14"/><path d="M6.5 10v8M10 10v8M14 10v8M17.5 10v8"/>',
+  cup: '<path d="M5 8.5h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2.5M11 3v3M14 3.5v2.5"/>',
+  cap: '<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5V16c0 1.4 2.5 2.8 5.5 2.8s5.5-1.4 5.5-2.8v-4.5M21.5 9.5v5"/>',
+  note: '<path d="M9 17.5V5.5l10-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/>',
+  people: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.5-3.3 2.7-5 5.5-5s5 1.7 5.5 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M15.8 14.2c2.6-.3 4.4 1.3 4.8 4.3"/>',
+  pen: '<path d="M4 20l1-4.5L16 4.5l3.5 3.5-11 11z"/><path d="M13.5 7l3.5 3.5"/>',
+  hands: '<path d="M12 20s-7.5-4.5-7.5-10A4 4 0 0 1 12 7.5 4 4 0 0 1 19.5 10C19.5 15.5 12 20 12 20z"/>',
+  compass: '<path d="M12 3.5v2M8 20.5 12 5.5l4 15M9.3 15.5h5.4"/><circle cx="12" cy="5.5" r="1.3"/>',
+  waveform: '<path d="M4 10v4M7.5 7v10M11 4.5v15M14.5 8v8M18 10.5v3"/>',
+};
+
+const TOPICS: [RegExp, string][] = [
+  [/yalda|یلدا/i, "pomegranate"],
+  [/hike|altenahr|loewenburg|löwenburg|wander|پیمایش|طبیعت/i, "mountain"],
+  [/film|kino|movie|فیلم/i, "film"],
+  [/tapestry|weave|تپستری/i, "thread"],
+  [/rathaus|city.hall/i, "columns"],
+  [/kickoff|meetup|دورهمی/i, "cup"],
+  [/scholar|stipend|بورسیه/i, "cap"],
+  [/music|موسیقی/i, "note"],
+  [/board|بورد/i, "people"],
+  [/workshop-call|course/i, "pen"],
+  [/architect|معماری/i, "compass"],
+  [/support|حمایت/i, "hands"],
+];
+const KIND: Record<string, string> = { events: "calendar", posts: "news", podcasts: "mic", gallery: "photo" };
+
+function pick(): string {
+  if (name) return name;
+  if (!item) return "calendar";
+  if (item.kind === "podcasts") return "waveform";
+  const hay = `${item.slug} ${item.title.en ?? ""} ${item.title.fa}`;
+  for (const [re, icon] of TOPICS) if (re.test(hay)) return icon;
+  return KIND[item.kind] ?? "news";
+}
+const d = P[pick()] ?? P.news;
+---
+<svg class="icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+     stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={d} />
+
+<style>
+  .icon { color: var(--green); flex: none; }
+</style>

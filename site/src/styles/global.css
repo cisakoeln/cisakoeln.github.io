@@ -1,0 +1,90 @@
+@import "@fontsource/vazirmatn/300.css";
+@import "@fontsource/vazirmatn/400.css";
+@import "@fontsource/vazirmatn/600.css";
+@import "@fontsource/vazirmatn/700.css";
+
+/* Quiet and plain: white space, one green, hairlines. A little Persia in the details. */
+:root {
+  --bg: #ffffff;
+  --sand: #f8f5ee;          /* warm paper */
+  --ink: #1d1d1f;
+  --muted: #6e6e73;
+  --line: #e6e3dc;
+  /* Persian rug palette, same as the artwork */
+  --green: #25345a;         /* indigo: links and buttons */
+  --madder: #8e1b2c;        /* madder red: logo, countdown, highlights */
+  --saffron: #b98b2e;
+  --ivory: #f3ead8;
+  --turquoise: #b98b2e;     /* ornaments in saffron */
+  --max: 1080px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111312;
+    --sand: #171a18;
+    --ink: #f2f2ef;
+    --muted: #a1a5a2;
+    --line: #2a2e2b;
+    --green: #a9b8e3;
+    --madder: #e06a7c;
+    --saffron: #d9b25e;
+    --ivory: #2a2622;
+    --turquoise: #d9b25e;
+    color-scheme: dark;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 17px;
+  line-height: 1.8;
+  overflow-x: hidden;
+}
+img { max-width: 100%; display: block; }
+a { color: var(--green); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 4px; }
+h1, h2, h3 { line-height: 1.35; margin: 0 0 .4em; font-weight: 700; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2rem, 5vw, 3.4rem); }
+h2 { font-size: clamp(1.4rem, 2.8vw, 2rem); }
+h3 { font-size: 1.15rem; font-weight: 600; }
+p { margin: 0 0 1em; }
+:focus-visible { outline: 2px solid var(--turquoise); outline-offset: 3px; }
+
+.wrap { width: min(var(--max), 100% - 32px); margin-inline: auto; }
+.section { padding-block: clamp(56px, 9vw, 112px); }
+.center { text-align: center; }
+.muted { color: var(--muted); }
+.label { font-size: .85rem; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
+
+/* Apple-style text links: "More ›" */
+.more { font-weight: 600; white-space: nowrap; }
+.more::after { content: " ›"; }
+[dir="rtl"] .more::after { content: " ‹"; }
+
+.button {
+  display: inline-flex; align-items: center; gap: 10px; padding: 12px 24px; border-radius: 6px;
+  background: #8e1b2c; color: #f3ead8; font-weight: 700;
+  box-shadow: inset 0 0 0 3px #8e1b2c, inset 0 0 0 4px #b98b2e;   /* thin saffron line, like a rug border */
+}
+.button:hover { text-decoration: none; background: #7a1625; box-shadow: inset 0 0 0 3px #7a1625, inset 0 0 0 4px #b98b2e; }
+.button.light { background: #fff; color: #8e1b2c; box-shadow: inset 0 0 0 1.5px #8e1b2c, inset 0 0 0 4px #fff, inset 0 0 0 5px #b98b2e; }
+.button.light:hover { background: #faf6ee; }
+.button img { width: 22px; height: 22px; }
+
+/* Cards side by side */
+.tiles { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+
+.prose { max-width: 64ch; }
+.prose p { overflow-wrap: anywhere; }
+.translated { font-size: .85rem; color: var(--muted); margin-bottom: 1em; }
+
+/* Small rosette between sections, like a manuscript ornament */
+.ornament { display: flex; align-items: center; gap: 18px; color: var(--turquoise); }
+.ornament::before, .ornament::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.ornament svg { width: 22px; height: 22px; }
