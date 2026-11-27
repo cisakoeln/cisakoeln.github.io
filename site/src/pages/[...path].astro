@@ -12,7 +12,7 @@ import Icon from "../components/Icon.astro";
 import Card from "../components/Card.astro";
 import Art from "../components/Art.astro";
 import rosette from "../components/rosette.txt?raw";
-import { LANGS, t, url, itemUrl, fmtDate, fmtPublished, BOT_URL, CHANNEL_URL, EMAIL, INSTAGRAM_URL } from "../lib/i18n";
+import { LANGS, t, url, itemUrl, fmtDate, fmtPublished, fmtYMD, BOT_URL, CHANNEL_URL, EMAIL, INSTAGRAM_URL } from "../lib/i18n";
 
 type View = "home" | "events" | "pastEvents" | "event" | "news" | "post" | "podcast" | "episode" | "photos" | "album" | "about";
 const SECTIONS: [string, View, View | null, Item[] | null][] = [
@@ -23,9 +23,9 @@ const SECTIONS: [string, View, View | null, Item[] | null][] = [
 ];
 
 export function getStaticPaths() {
-  const lists: Record<string, Item[]> = { events: all("events"), news: all("posts"), podcast: all("podcasts"), photos: all("gallery") };
+  const lists: Record<string, Item[]> = { events: all("events"), blog: all("posts"), podcast: all("podcasts"), photos: all("gallery") };
   const pages: { parts: string[]; view: View; slug?: string }[] = [{ parts: [], view: "home" }];
-  for (const [section, listView, detailView] of [["events", "events", "event"], ["news", "news", "post"], ["podcast", "podcast", "episode"], ["photos", "photos", "album"]] as const) {
+  for (const [section, listView, detailView] of [["events", "events", "event"], ["blog", "news", "post"], ["podcast", "podcast", "episode"], ["photos", "photos", "album"]] as const) {
     pages.push({ parts: [section], view: listView });
     for (const it of lists[section]) pages.push({ parts: [section, it.slug], view: detailView, slug: it.slug });
   }
@@ -46,7 +46,7 @@ const now = new Date();
 const find = (kind: "events" | "posts" | "podcasts" | "gallery") => all(kind).find((i) => i.slug === slug)!;
 const item: Item | undefined =
   view === "event" ? find("events") : view === "post" ? find("posts") : view === "episode" ? find("podcasts") : view === "album" ? find("gallery") : undefined;
-const section = { home: undefined, events: "events", pastEvents: "events", event: "events", news: "news", post: "news", podcast: "podcast", episode: "podcast", photos: "photos", album: "photos", about: "about" }[view];
+const section = { home: undefined, events: "events", pastEvents: "events", event: "events", news: "blog", post: "blog", podcast: "podcast", episode: "podcast", photos: "photos", album: "photos", about: "about" }[view];
 import { statSync } from "node:fs";
 const bigEnough = (src: string) => { try { return statSync(`public${unbase(src)}`).size > 20_000; } catch { return false; } };
 const photos = all("gallery").flatMap((g) => g.images.filter(bigEnough).map((src) => ({ src, caption: titleFor(g, lang) })));
@@ -61,7 +61,7 @@ const HOME = {
   en: { title: "A home for Iranian students in Cologne", text: "We are CISA: Iranian students at the University of Cologne who celebrate Yalda together, go hiking, watch films, run workshops and make a podcast.", band: "Everything is on Telegram too", bandText: "In the CISA bot you can see events with a countdown, get reminders and message the team directly." },
   de: { title: "Ein Zuhause für iranische Studierende in Köln", text: "Wir sind CISA: iranische Studierende an der Universität zu Köln. Wir feiern zusammen Yalda, wandern, schauen Filme, machen Workshops und einen Podcast.", band: "Alles gibt es auch auf Telegram", bandText: "Im CISA-Bot siehst du Events mit Countdown, bekommst Erinnerungen und kannst dem Team direkt schreiben." },
 }[lang];
-const navLabel: string = section ? (s.nav as Record<string, string>)[section] ?? "" : "";
+const navLabel: string = section ? (s.nav as Record<string, string>)[section === "blog" ? "news" : section] ?? "" : "";
 const pageTitle = view === "pastEvents" ? s.past : item ? titleFor(item, lang)
   : view === "home" ? undefined
   : view === "about" ? s.aboutTitle
@@ -99,7 +99,7 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
       <div class="wrap ornament" set:html={`<svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">${rosette}</svg>`} />
 
       <section class="wrap section">
-        <div class="head"><h2>{s.latestNews}</h2><a class="more" href={url(lang, "news")}>{s.allNews}</a></div>
+        <div class="head"><h2>{s.latestNews}</h2><a class="more" href={url(lang, "blog")}>{s.allNews}</a></div>
         <div class="tiles">{all("posts").slice(0, 3).map((p) => <NewsCard item={p} lang={lang} />)}</div>
       </section>
 
@@ -178,10 +178,19 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
   {item && body && (
     <article class="wrap section detail">
       <p><a class="back" href={view === "event" && isOver(item, now) ? url(lang, "events", "past") : url(lang, section!)}>{view === "event" && isOver(item, now) ? s.past : navLabel}</a></p>
-      {item.thumb && !item.images.length ? <Art class="art-detail" src={item.thumb} /> : <Icon item={item} size={56} />}
+
+      {/* picture first: a real photo or video, otherwise the artwork */}
+      {item.videos.length > 0 ? (
+        <video class="lead" src={item.videos[0]} controls playsinline preload="metadata"></video>
+      ) : item.images.filter(bigEnough).length > 0 ? (
+        <img class="lead" src={item.images.filter(bigEnough)[0]} alt={titleFor(item, lang)} />
+      ) : item.thumb ? (
+        <Art class="art-detail" src={item.thumb} />
+      ) : null}
+
       <h1>{titleFor(item, lang)}</h1>
 
-      {view === "event" ? (
+      {view === "event" && (
         <div class="facts">
           <p>{fmtDate(item.start!, lang, item.timeKnown)}{!item.timeKnown && ` · ${s.timeTba}`}</p>
           {item.place && <p class="muted">{item.place}</p>}
@@ -192,27 +201,34 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
             {item.place && item.place !== "Online" && <a class="more" href={item.map || osm(item.place)} rel="noopener" target="_blank">{s.map}</a>}
           </p>
         </div>
-      ) : <p class="muted">{fmtPublished(item.published, lang)}</p>}
+      )}
 
       {view === "album" && item.links.length > 0 && (
         <p class="links">{item.links.map((l) => <a class="button" href={l.url} rel="noopener" target="_blank">{s.allPhotos}</a>)}</p>
       )}
-
       {view === "episode" && (
         <p class="links">{item.links.map((l) => <a class="more" href={l.url} rel="noopener" target="_blank">{s.listen} {l.label}</a>)}</p>
       )}
 
-      <div class="prose body">
-        {body.translated && <p class="translated">({s.translated})</p>}
-        <div dir={body.translated ? undefined : "rtl"} lang={body.translated ? lang : "fa"} set:html={renderBody(body.text)} />
-        {item.videos.map((v) => <video class="clip" src={v} controls playsinline preload="metadata"></video>)}
-        {item.byline && <p class="byline">✍️ {item.byline}</p>}
-        {item.channel && <p><a class="more" href={item.channel} rel="noopener" target="_blank">{s.inChannel}</a></p>}
-      </div>
-
-      {item.images.filter(bigEnough).length > 0 && (
-        <Gallery photos={item.images.filter(bigEnough).map((src) => ({ src, caption: titleFor(item, lang) }))} lang={lang} />
+      {body.text.trim() && (
+        <div class="prose body">
+          {body.translated && <p class="translated">({s.translated})</p>}
+          <div dir={body.translated ? undefined : "rtl"} lang={body.translated ? lang : "fa"} set:html={renderBody(body.text)} />
+        </div>
       )}
+
+      {item.videos.slice(1).map((v) => <video class="lead" src={v} controls playsinline preload="metadata"></video>)}
+      {item.images.filter(bigEnough).length > 1 && (
+        <Gallery photos={item.images.filter(bigEnough).slice(item.videos.length ? 0 : 1).map((src) => ({ src, caption: titleFor(item, lang) }))} lang={lang} />
+      )}
+
+      {item.channel && <p class="channel"><a class="more" href={item.channel} rel="noopener" target="_blank">{s.inChannel}</a></p>}
+
+      {/* date, then the name, small, at the very bottom */}
+      <footer class="sign">
+        <p class="sign-date">{fmtYMD(item.published, lang)}</p>
+        {item.byline && <p class="sign-name">{item.byline}</p>}
+      </footer>
     </article>
   )}
 
@@ -223,7 +239,7 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
       <p class="lead">{s.aboutText}</p>
       <h2>{s.contactTitle}</h2>
       <p>{s.contactText}</p>
-      <p><a class="ltr" href={`mailto:${EMAIL}`}>{EMAIL}</a> · <a href={INSTAGRAM_URL} rel="noopener" target="_blank">Instagram @cisa.unikoeln</a></p>
+      <p><a class="ltr" href={`mailto:${EMAIL}`}>{EMAIL}</a> · <a href={INSTAGRAM_URL} rel="noopener" target="_blank">Instagram @cisa.uni.koeln</a></p>
       <p class="links">
         <a class="button" href={BOT_URL} rel="noopener" target="_blank">{s.openBot}</a>
         <a class="more" href={CHANNEL_URL} rel="noopener" target="_blank">{s.channel}</a>
@@ -258,7 +274,13 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
   .cast { display: flex; align-items: center; gap: 10px; }
   .cast :global(img) { width: 1.6em; height: 1.6em; display: block; }
   .clip { width: 100%; max-width: 640px; border-radius: 8px; margin: 10px 0 18px; background: #000; display: block; }
-  .byline { margin-top: 24px; font-weight: 600; color: var(--muted); }
+  .lead { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 8px; margin: 18px 0 6px; display: block; background: var(--sand); }
+  video.lead { background: #000; }
+  .channel { margin-top: 28px; }
+  .sign { margin-top: 44px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .sign p { margin: 0; line-height: 1.6; }
+  .sign-date { font-size: .82rem; color: var(--muted); }
+  .sign-name { font-size: .78rem; color: var(--muted); }
   .past-link { margin-top: 40px; }
   .past-list { list-style: none; padding: 0; margin: 24px 0 0; border-top: 1px solid var(--line); max-width: 760px; }
   .past-list li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
@@ -272,7 +294,7 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
   .facts .links { justify-content: flex-start; margin-top: 22px; }
   .detail > .muted { margin-top: -4px; }
   .detail .links { justify-content: flex-start; }
-  .body { margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line); }
+  .body { margin-top: 22px; }
   .prose-page { max-width: 760px; }
   .prose-page :global(.icon) { margin-bottom: 18px; }
   .todo { background: #fff3c4; color: #5a4300; padding: 2px 6px; }

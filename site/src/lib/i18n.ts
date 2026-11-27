@@ -6,17 +6,17 @@ export const LANGS: Lang[] = ["fa", "en", "de"];
 export const BOT_URL = "https://t.me/cisauzkbot";
 export const CHANNEL_URL = "https://t.me/CISA2023channel";
 export const EMAIL = "cisa-info@uni-koeln.de";
-export const INSTAGRAM_URL = "https://www.instagram.com/cisa.unikoeln/";
+export const INSTAGRAM_URL = "https://www.instagram.com/cisa.uni.koeln/";
 
 export const T = {
   fa: {
     dir: "rtl", name: "سیزا", fullName: "انجمن دانشجویان ایرانی دانشگاه کلن",
     tagline: "رویدادها، خبرها، پادکست و عکس‌های جامعه دانشجویان ایرانی در کلن.",
-    nav: { events: "رویدادها", news: "اخبار", podcast: "پادکست", photos: "عکس‌ها", about: "درباره ما" },
+    nav: { events: "رویدادها", news: "بلاگ", podcast: "پادکست", photos: "عکس‌ها", about: "درباره ما" },
     openBot: "ربات تلگرام سیزا", channel: "کانال تلگرام",
     nextEvent: "رویداد بعدی", allEvents: "همه رویدادها", upcoming: "رویدادهای پیش رو", past: "رویدادهای گذشته",
     noEvents: "فعلاً رویدادی در پیش نیست. به‌زودی سر بزنید!",
-    latestNews: "تازه‌ترین خبرها", allNews: "همه خبرها", readMore: "ادامه",
+    latestNews: "تازه‌ترین پست‌ها", allNews: "همه پست‌ها", readMore: "ادامه",
     latestEpisode: "تازه‌ترین قسمت", allEpisodes: "همه قسمت‌ها", listen: "گوش دادن در",
     photos: "عکس‌ها", allPhotos: "همه عکس‌ها", photosIntro: "لحظه‌هایی از برنامه‌های سیزا. شما هم عکس دارید؟ در ربات «پیام به تیم» را بزنید و بفرستید.",
     days: "روز", hours: "ساعت", minutes: "دقیقه", seconds: "ثانیه",
@@ -34,11 +34,11 @@ export const T = {
   en: {
     dir: "ltr", name: "CISA", fullName: "Cologne Iranian Students Association",
     tagline: "Events, news, podcast and photos from the Iranian student community in Cologne.",
-    nav: { events: "Events", news: "News", podcast: "Podcast", photos: "Photos", about: "About" },
+    nav: { events: "Events", news: "Blog", podcast: "Podcast", photos: "Photos", about: "About" },
     openBot: "CISA Telegram bot", channel: "Telegram channel",
     nextEvent: "Next event", allEvents: "All events", upcoming: "Upcoming events", past: "Past events",
     noEvents: "No upcoming events right now. Check back soon!",
-    latestNews: "Latest news", allNews: "All news", readMore: "Read more",
+    latestNews: "Latest posts", allNews: "All posts", readMore: "Read more",
     latestEpisode: "Latest episode", allEpisodes: "All episodes", listen: "Listen on",
     photos: "Photos", allPhotos: "All photos", photosIntro: "Moments from CISA events. Got photos? Open the bot, tap \"Message the team\" and send them.",
     days: "days", hours: "hours", minutes: "min", seconds: "sec",
@@ -56,11 +56,11 @@ export const T = {
   de: {
     dir: "ltr", name: "CISA", fullName: "Cologne Iranian Students Association",
     tagline: "Events, News, Podcast und Fotos der iranischen Studierenden in Köln.",
-    nav: { events: "Events", news: "News", podcast: "Podcast", photos: "Fotos", about: "Über uns" },
+    nav: { events: "Events", news: "Blog", podcast: "Podcast", photos: "Fotos", about: "Über uns" },
     openBot: "CISA-Telegram-Bot", channel: "Telegram-Kanal",
     nextEvent: "Nächstes Event", allEvents: "Alle Events", upcoming: "Kommende Events", past: "Vergangene Events",
     noEvents: "Gerade keine kommenden Events. Schau bald wieder vorbei!",
-    latestNews: "Neueste News", allNews: "Alle News", readMore: "Weiterlesen",
+    latestNews: "Neueste Beiträge", allNews: "Alle Beiträge", readMore: "Weiterlesen",
     latestEpisode: "Neueste Folge", allEpisodes: "Alle Folgen", listen: "Anhören auf",
     photos: "Fotos", allPhotos: "Alle Fotos", photosIntro: "Momente von CISA-Events. Du hast Fotos? Öffne den Bot, tippe auf „Nachricht ans Team“ und schick sie uns.",
     days: "Tage", hours: "Std.", minutes: "Min.", seconds: "Sek.",
@@ -80,7 +80,7 @@ export const T = {
 export type Strings = (typeof T)["fa"];
 export const t = (lang: Lang) => T[lang] as unknown as Strings;
 
-const SECTION: Record<string, string> = { events: "events", posts: "news", podcasts: "podcast", gallery: "photos" };
+const SECTION: Record<string, string> = { events: "events", posts: "blog", podcasts: "podcast", gallery: "photos" };
 
 /** URL for a page in a language: fa lives at the root, en at /en/, de at /de/. */
 export function url(lang: Lang, ...parts: string[]): string {
@@ -115,6 +115,12 @@ export function fmtDate(d: Date, lang: Lang, withTime = true, withWeekday = true
 export function fmtDay(d: Date, lang: Lang): { day: string; month: string } {
   const { day, month } = berlinParts(d);
   return { day: digits(day, lang), month: digits(month, lang) };
+}
+
+/** 2026.11.27, always reading left to right (also inside Persian text). */
+export function fmtYMD(iso: string, lang: Lang): string {
+  const [y, m, d] = iso.slice(0, 10).split("-");
+  return "\u2066" + digits(`${y}.${m}.${d}`, lang) + "\u2069";
 }
 
 export function fmtPublished(iso: string, lang: Lang): string {
