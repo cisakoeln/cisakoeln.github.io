@@ -86,14 +86,14 @@ const more = lang === "fa" ? "بیشتر" : lang === "de" ? "mehr" : "more";
 <style>
   .ig { width: 100%; max-width: 470px; margin-inline: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
   .ig-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
-  .avatar { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: #fff; display: grid; place-items: center; overflow: hidden; flex: none; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); display: grid; place-items: center; overflow: hidden; flex: none; }
   .avatar :global(img) { width: 26px; height: 26px; object-fit: contain; }
   .account { font-weight: 700; font-size: .88rem; color: var(--ink); direction: ltr; unicode-bidi: isolate; }
-  .ig-media { position: relative; background: var(--sand); }
+  .ig-media { position: relative; background: var(--bg); }
   .track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; aspect-ratio: 1 / 1; }
   .track::-webkit-scrollbar { display: none; }
   .track > img, .track > video { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: center; background: #000; }
-  .track > img { background: var(--sand); }
+  .track > img { background: var(--bg); }
   .single { display: grid; place-items: center; overflow: hidden; }
   .art { background: var(--bg); }
   .art :global(img) { width: 78%; height: 78%; object-fit: contain; }

@@ -79,10 +79,10 @@ const ogImage = new URL(image ?? asset("/og.png"), Astro.site).href;
           </div>
         </div>
         <div class="foot-links">
-          <a class="more" href={BOT_URL} rel="noopener" target="_blank">{s.openBot}</a>
-          <a class="more" href={CHANNEL_URL} rel="noopener" target="_blank">{s.channel}</a>
-          <a class="more" href={INSTAGRAM_URL} rel="noopener" target="_blank">Instagram</a>
-          <a class="more ltr" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+          <a class="soc" href={BOT_URL} rel="noopener" target="_blank"><img class="ico" src={asset("/icons/bot.png")} alt="" width="22" height="22" />{s.openBot}</a>
+          <a class="soc" href={CHANNEL_URL} rel="noopener" target="_blank"><img class="ico" src={asset("/icons/channel.png")} alt="" width="22" height="22" />{s.channel}</a>
+          <a class="soc" href={INSTAGRAM_URL} rel="noopener" target="_blank"><img class="ico" src={asset("/icons/instagram.png")} alt="" width="22" height="22" />Instagram</a>
+          <a class="soc" href={`mailto:${EMAIL}`}><img class="ico" src={asset("/icons/email.png")} alt="" width="22" height="22" /><span class="ltr">{EMAIL}</span></a>
         </div>
 
       </div>

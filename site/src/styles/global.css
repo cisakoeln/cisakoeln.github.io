@@ -124,3 +124,10 @@ img.art-d { display: none !important; }
 }
 :root[data-theme="dark"] img.art-l { display: none !important; }
 :root[data-theme="dark"] img.art-d { display: block !important; }
+
+/* small woven symbols next to the contact links */
+.soc { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); }
+.soc:hover { color: var(--madder); text-decoration: none; }
+.ico { width: 22px; height: 22px; object-fit: contain; flex: none; }
+.button .ico { width: 20px; height: 20px; background: #fff7ea; border-radius: 50%; padding: 2px; }
+.socials { display: flex; gap: 22px; flex-wrap: wrap; }

@@ -123,8 +123,8 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
           <h2>{HOME.band}</h2>
           <p class="muted lead">{HOME.bandText}</p>
           <p class="links">
-            <a class="button" href={BOT_URL} rel="noopener" target="_blank">{s.openBot}</a>
-            <a class="more" href={CHANNEL_URL} rel="noopener" target="_blank">{s.channel}</a>
+            <a class="button" href={BOT_URL} rel="noopener" target="_blank"><img class="ico" src={asset("/icons/bot.png")} alt="" width="22" height="22" />{s.openBot}</a>
+            <a class="soc" href={CHANNEL_URL} rel="noopener" target="_blank"><img class="ico" src={asset("/icons/channel.png")} alt="" width="22" height="22" />{s.channel}</a>
           </p>
         </div>
       </section>
@@ -242,15 +242,18 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
 
   {view === "about" && (
     <section class="wrap section prose-page">
-      <Icon name="people" size={56} />
+      <Art class="about-art" src={asset("/uploads/art/cisa.png")} alt="" />
       <h1>{s.aboutTitle}</h1>
       <p class="lead">{s.aboutText}</p>
       <h2>{s.contactTitle}</h2>
       <p>{s.contactText}</p>
-      <p><a class="ltr" href={`mailto:${EMAIL}`}>{EMAIL}</a> · <a href={INSTAGRAM_URL} rel="noopener" target="_blank">Instagram @cisa.uni.koeln</a></p>
+      <p class="socials">
+        <a class="soc" href={`mailto:${EMAIL}`}><img class="ico" src={asset("/icons/email.png")} alt="" width="22" height="22" /><span class="ltr">{EMAIL}</span></a>
+        <a class="soc" href={INSTAGRAM_URL} rel="noopener" target="_blank"><img class="ico" src={asset("/icons/instagram.png")} alt="" width="22" height="22" /><span class="ltr">@cisa.uni.koeln</span></a>
+      </p>
       <p class="links">
-        <a class="button" href={BOT_URL} rel="noopener" target="_blank">{s.openBot}</a>
-        <a class="more" href={CHANNEL_URL} rel="noopener" target="_blank">{s.channel}</a>
+        <a class="button" href={BOT_URL} rel="noopener" target="_blank"><img class="ico" src={asset("/icons/bot.png")} alt="" width="22" height="22" />{s.openBot}</a>
+        <a class="soc" href={CHANNEL_URL} rel="noopener" target="_blank"><img class="ico" src={asset("/icons/channel.png")} alt="" width="22" height="22" />{s.channel}</a>
       </p>
     </section>
   )}
@@ -282,7 +285,7 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
   .cast { display: flex; align-items: center; gap: 10px; }
   .cast :global(img) { width: 1.6em; height: 1.6em; display: block; }
   .clip { width: 100%; max-width: 640px; border-radius: 8px; margin: 10px 0 18px; background: #000; display: block; }
-  .lead { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 8px; margin: 18px 0 6px; display: block; background: var(--sand); }
+  .lead { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 8px; margin: 18px 0 6px; display: block; background: var(--bg); }
   video.lead { background: #000; }
   .channel { margin-top: 28px; }
   .sign { margin-top: 44px; padding-top: 14px; border-top: 1px solid var(--line); }
@@ -291,6 +294,7 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
   .sign-name { font-size: .78rem; color: var(--muted); }
   .feed { display: flex; flex-direction: column; gap: 36px; margin-top: 28px; }
   .feed-back { max-width: 470px; margin: 0 auto 14px; }
+  .prose-page :global(.about-art) { width: 140px; margin-bottom: 10px; display: block; }
   .past-link { margin-top: 40px; }
   .past-list { list-style: none; padding: 0; margin: 24px 0 0; border-top: 1px solid var(--line); max-width: 760px; }
   .past-list li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
