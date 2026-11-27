@@ -52,7 +52,7 @@ DOTLESS = {"ب": "ٮ", "پ": "ٮ", "ت": "ٮ", "ن": "ٮ", "ی": "ى", "ف": "ڡ
 
 # name: (word, index of the letter whose dots become the drawing, drawing, ink colour, drawing scale)
 ART = {
-    "yalda":        ("یلدا", 0, None, MADDER, 1),
+    "yalda":        ("یلدا", 0, "seeds", MADDER, 1.5),
     "cisa":         ("سیزا", 0, None, MADDER, 1),
     "loewenburg":   ("قلعه", 0, "castle", MADDER, 1.5),
     "altenahr":     ("صخره", 1, "peak", MADDER, 1.7),
