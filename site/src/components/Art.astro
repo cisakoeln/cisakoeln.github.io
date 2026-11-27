@@ -8,7 +8,7 @@ const dark = src.includes("/uploads/art/") ? src.replace("/uploads/art/", "/uplo
 ---
 {dark ? (
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset={dark} />
+    <source media="(prefers-color-scheme: dark)" srcset={dark} data-dark />
     <img class={cls} src={src} alt={alt} width={width} height={height} loading={lazy ? "lazy" : undefined} decoding="async" />
   </picture>
 ) : (

@@ -21,6 +21,8 @@ export interface Item {
   links: { label: string; url: string }[];
   images: string[];
   thumb: string;
+  videos: string[];
+  byline: string;
   channel: string;
 }
 
@@ -94,6 +96,8 @@ function load(kind: Kind): Item[] {
       links: Array.isArray(data.links) ? data.links.filter((l: any) => l?.url).map((l: any) => ({ label: String(l.label ?? "Link"), url: String(l.url) })) : [],
       images: images.filter((i) => i && !i.startsWith("javascript:")).map(asset),
       thumb: data.thumb && String(data.thumb).startsWith("/") ? asset(String(data.thumb)) : "",
+      videos: Array.isArray(data.videos) ? data.videos.map(String).filter((v: string) => v.startsWith("/")).map(asset) : [],
+      byline: String(data.byline ?? ""),
       channel: String(data.channel ?? ""),
     });
   }

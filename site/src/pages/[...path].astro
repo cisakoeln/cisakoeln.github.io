@@ -205,10 +205,12 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
       <div class="prose body">
         {body.translated && <p class="translated">({s.translated})</p>}
         <div dir={body.translated ? undefined : "rtl"} lang={body.translated ? lang : "fa"} set:html={renderBody(body.text)} />
+        {item.videos.map((v) => <video class="clip" src={v} controls playsinline preload="metadata"></video>)}
+        {item.byline && <p class="byline">✍️ {item.byline}</p>}
         {item.channel && <p><a class="more" href={item.channel} rel="noopener" target="_blank">{s.inChannel}</a></p>}
       </div>
 
-      {view === "album" && item.images.filter(bigEnough).length > 0 && (
+      {item.images.filter(bigEnough).length > 0 && (
         <Gallery photos={item.images.filter(bigEnough).map((src) => ({ src, caption: titleFor(item, lang) }))} lang={lang} />
       )}
     </article>
@@ -255,6 +257,8 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
   .telegram { background: var(--sand); border-top: 1px solid var(--line); }
   .cast { display: flex; align-items: center; gap: 10px; }
   .cast :global(img) { width: 1.6em; height: 1.6em; display: block; }
+  .clip { width: 100%; max-width: 640px; border-radius: 8px; margin: 10px 0 18px; background: #000; display: block; }
+  .byline { margin-top: 24px; font-weight: 600; color: var(--muted); }
   .past-link { margin-top: 40px; }
   .past-list { list-style: none; padding: 0; margin: 24px 0 0; border-top: 1px solid var(--line); max-width: 760px; }
   .past-list li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }

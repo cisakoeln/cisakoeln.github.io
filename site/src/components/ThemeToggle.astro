@@ -1,0 +1,49 @@
+---
+// Light/dark switch: a Persian sun (the 12-petal rosette) and a crescent with a star.
+// Remembers the choice; without a choice the site follows the phone/computer setting.
+import rosette from "./rosette.txt?raw";
+interface Props { label: string }
+const { label } = Astro.props;
+---
+<button class="theme" type="button" aria-label={label} title={label}>
+  <svg class="sun" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true" set:html={rosette} />
+  <svg class="moon" viewBox="0 0 64 64" aria-hidden="true">
+    <path d="M40 8a24 24 0 1 0 16 41A20 20 0 0 1 40 8z" fill="currentColor" />
+    <path d="M50 14l1.6 4.4 4.4 1.6-4.4 1.6L50 26l-1.6-4.4-4.4-1.6 4.4-1.6z" fill="#e0b75e" />
+  </svg>
+</button>
+
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const dark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    // artwork has light and dark twins in <picture>; point them at the chosen theme
+    const syncArt = () => {
+      if (!root.dataset.theme) return;
+      document.querySelectorAll('picture source[data-dark]').forEach((s) => { s.media = root.dataset.theme === "dark" ? "all" : "not all"; });
+    };
+    document.addEventListener("DOMContentLoaded", syncArt);
+    syncArt();
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest && e.target.closest("button.theme");
+      if (!b) return;
+      const next = dark() ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("theme", next); } catch {}
+      syncArt();
+    });
+  })();
+</script>
+
+<style>
+  .theme { position: relative; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--madder); cursor: pointer; padding: 0; flex: none; }
+  .theme:hover { border-color: var(--madder); }
+  .theme svg { position: absolute; inset: 7px; width: 20px; height: 20px; transition: transform .45s ease, opacity .3s ease; }
+  .moon { opacity: 0; transform: rotate(-90deg) scale(.6); color: #e8d9b8; }
+  :global(:root[data-theme="dark"]) .sun { opacity: 0; transform: rotate(180deg) scale(.6); }
+  :global(:root[data-theme="dark"]) .moon { opacity: 1; transform: none; }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .sun { opacity: 0; transform: rotate(180deg) scale(.6); }
+    :global(:root:not([data-theme="light"])) .moon { opacity: 1; transform: none; }
+  }
+</style>

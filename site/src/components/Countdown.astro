@@ -81,9 +81,12 @@ const units = [["d", s.days]];
   .caption { margin: 0; font-size: .95rem; color: var(--muted); font-weight: 600; }
   .done .card { opacity: .5; }
   @media (prefers-color-scheme: dark) {
-    .card { background: #1c2440; color: #f3ead8; box-shadow: 0 0 0 1px #33406a, 0 6px 14px rgb(0 0 0 / 40%); }
-    .colon { color: #e06a7c; }
-  }
+  :global(:root:not([data-theme="light"])) .card { background: #1c2440; color: #f3ead8; box-shadow: 0 0 0 1px #33406a, 0 6px 14px rgb(0 0 0 / 40%); }
+  :global(:root:not([data-theme="light"])) .colon { color: #e06a7c; }
+}
+:global(:root[data-theme="dark"]) .card { background: #1c2440; color: #f3ead8; box-shadow: 0 0 0 1px #33406a, 0 6px 14px rgb(0 0 0 / 40%); }
+:global(:root[data-theme="dark"]) .colon { color: #e06a7c; }
+
   @media (max-width: 420px) { .clock { gap: 5px; } .card { min-width: 58px; padding: 8px 6px 10px; } }
   @media (prefers-reduced-motion: reduce) { .flip b { animation: none; } }
 </style>
