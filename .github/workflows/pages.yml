@@ -27,8 +27,8 @@ jobs:
       - name: Build
         working-directory: site
         env:
-          SITE_URL: https://samaistudio.github.io
-          BASE_PATH: /cisa-koeln
+          SITE_URL: https://cisakoeln.github.io
+          BASE_PATH: /
         run: |
           npm ci
           npm run build

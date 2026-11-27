@@ -27,7 +27,7 @@ export interface Item {
 }
 
 const ROOT = resolve(process.cwd(), "..", "content");
-/** The site may live in a sub-folder (GitHub Pages: /cisa-koeln/). Root-relative paths get that prefix. */
+/** The site may live in a sub-folder (if ever needed). Root-relative paths get that prefix. */
 export const BASE = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + "/";
 export const asset = (p: string) => (p.startsWith("/") ? BASE + p.slice(1) : p);
 export const unbase = (p: string) => (p.startsWith(BASE) ? "/" + p.slice(BASE.length) : p);
