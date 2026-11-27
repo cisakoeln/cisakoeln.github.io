@@ -70,10 +70,37 @@ ART = {
 }
 
 
-def page(word: str, overlay: str = "", font_size: int = 430) -> str:
+# ---- dark mode: same design, colours that glow on a dark page
+DARK = False
+D_BG, D_FIELD, D_LATTICE, D_GOLD, D_DETAIL = "#111312", "#b3354b", "#e8d9b8", "#e0b75e", "#c9d3f0"
+RUG_TILE_DARK = (
+    "<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'>"
+    f"<rect width='60' height='60' fill='{D_FIELD}'/>"
+    f"<path d='M30 5 L55 30 L30 55 L5 30 Z' fill='none' stroke='{D_LATTICE}' stroke-width='4'/>"
+    f"<path d='M30 16 L44 30 L30 44 L16 30 Z' fill='{D_GOLD}' opacity='.28'/>"
+    f"<g fill='{D_GOLD}'><circle cx='30' cy='30' r='5'/><circle cx='30' cy='21' r='2.6'/><circle cx='30' cy='39' r='2.6'/>"
+    "<circle cx='21' cy='30' r='2.6'/><circle cx='39' cy='30' r='2.6'/></g>"
+    f"<g fill='{D_LATTICE}'><circle cx='0' cy='0' r='5'/><circle cx='60' cy='0' r='5'/><circle cx='0' cy='60' r='5'/><circle cx='60' cy='60' r='5'/></g>"
+    "</svg>"
+)
+
+
+def bg() -> str:
+    return D_BG if DARK else "#ffffff"
+
+
+def themed(svg: str) -> str:
+    """Element drawings in dark mode: pale indigo shapes, cut-outs in the page colour."""
+    if not DARK:
+        return svg
+    return svg.replace(INDIGO, D_DETAIL).replace(IVORY, D_BG).replace(SAFFRON, D_GOLD)
+
+
+def page(word: str, overlay: str = "", font_size: int = 430, plain: bool = False) -> str:
+    page_bg = "#fff" if plain else bg()
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face {{ font-family: N; src: url(file://{FONT}) format("woff2"); }}
-html,body{{margin:0;width:{W}px;height:{H}px;background:#fff;overflow:hidden}}
+html,body{{margin:0;width:{W}px;height:{H}px;background:{page_bg};overflow:hidden}}
 .w{{position:absolute;inset:0;display:grid;place-items:center}}
 span{{font-family:N;font-size:{font_size}px;line-height:1;direction:rtl;white-space:nowrap}}
 svg.o{{position:absolute;left:0;top:0}}
@@ -110,9 +137,10 @@ RUG_TILE = (
 def rug(html_word: str) -> str:
     """The word woven like a rug: pattern inside the letters, a thin madder edge around them."""
     from urllib.parse import quote
-    tile = "data:image/svg+xml;utf8," + quote(RUG_TILE)
+    tile = "data:image/svg+xml;utf8," + quote(RUG_TILE_DARK if DARK else RUG_TILE)
+    edge = D_FIELD if DARK else MADDER
     return ('<span style="position:relative;display:inline-block">'
-            f'<span style="color:{MADDER};-webkit-text-stroke:14px {MADDER}">{html_word}</span>'
+            f'<span style="color:{edge};-webkit-text-stroke:14px {edge}">{html_word}</span>'
             f'<span style="position:absolute;left:-400px;top:-400px;padding:400px;background:url(\'{tile}\');background-size:84px 84px;'
             f'-webkit-background-clip:text;background-clip:text;color:transparent">{html_word}</span></span>')
 
@@ -120,11 +148,11 @@ def rug(html_word: str) -> str:
 def make(name: str, word: str, idx: int, element: str, color: str, scale: float) -> Path:
     tmp = Path(tempfile.mkdtemp())
     if element is None:  # plain woven word, normal dots
-        out = OUT / f"{name}.png"
+        out = outdir() / f"{name}.png"
         return finish(shoot(page(rug(word)), out), out)
     dotless = word[:idx] + DOTLESS[word[idx]] + word[idx + 1:]
-    a = shoot(page(ink_color(word, "#000")), tmp / "a.png").convert("L")
-    b = shoot(page(ink_color(dotless, "#000")), tmp / "b.png").convert("L")
+    a = shoot(page(ink_color(word, "#000"), plain=True), tmp / "a.png").convert("L")
+    b = shoot(page(ink_color(dotless, "#000"), plain=True), tmp / "b.png").convert("L")
     # pixels that are ink in the normal word but white in the dotless one = the dots
     diff = ImageChops.subtract(b, a).point(lambda v: 255 if v > 120 else 0)
     box = diff.getbbox()
@@ -137,18 +165,24 @@ def make(name: str, word: str, idx: int, element: str, color: str, scale: float)
     side = max(x1 - x0, y1 - y0) * scale
     overlay = (f'<svg class="o" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
                f'<g transform="translate({cx - side / 2:.1f} {cy - side / 2:.1f}) scale({side / 100:.3f})">'
-               f'{ELEMENTS[element]}</g></svg>')
-    out = OUT / f"{name}.png"
+               f'{themed(ELEMENTS[element])}</g></svg>')
+    out = outdir() / f"{name}.png"
     return finish(shoot(page(rug(dotless), overlay), out), out)
 
 
+def outdir() -> Path:
+    d = OUT / "dark" if DARK else OUT
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
 def finish(img: Image.Image, out: Path) -> Path:
-    # keep it tight and centred: crop to the ink, then place on a white square with even margins
-    ink = ImageChops.invert(img.convert("L")).point(lambda v: 255 if v > 12 else 0).getbbox()
+    # keep it tight and centred: crop to the ink, then place on a square of the page colour
+    ink = ImageChops.difference(img, Image.new("RGB", img.size, bg())).convert("L").point(lambda v: 255 if v > 12 else 0).getbbox()
     art = img.crop(ink)
     w, h = art.size
     side_px = int(max(w, h) * 1.55)
-    canvas = Image.new("RGB", (side_px, side_px), "white")
+    canvas = Image.new("RGB", (side_px, side_px), bg())
     canvas.paste(art, ((side_px - w) // 2, (side_px - h) // 2))
     canvas.resize((1000, 1000), Image.LANCZOS).save(out, optimize=True)
     return out
@@ -157,7 +191,8 @@ def finish(img: Image.Image, out: Path) -> Path:
 if __name__ == "__main__":
     import sys
     OUT.mkdir(parents=True, exist_ok=True)
-    only = set(sys.argv[1:])
+    DARK = "--dark" in sys.argv
+    only = set(a for a in sys.argv[1:] if not a.startswith("--"))
     for name, spec in ART.items():
         if only and name not in only:
             continue

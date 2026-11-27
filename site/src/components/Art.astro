@@ -1,0 +1,16 @@
+---
+// Artwork with a dark-mode twin: /uploads/art/x.png -> /uploads/art/dark/x.png, /logo-cisa.png -> /logo-cisa-dark.png.
+// The browser shows whichever matches the reader's light/dark setting.
+interface Props { src: string; alt?: string; class?: string; width?: number; height?: number; lazy?: boolean }
+const { src, alt = "", class: cls, width, height, lazy = true } = Astro.props;
+const dark = src.includes("/uploads/art/") ? src.replace("/uploads/art/", "/uploads/art/dark/")
+  : src.endsWith("/logo-cisa.png") ? src.replace("/logo-cisa.png", "/logo-cisa-dark.png") : "";
+---
+{dark ? (
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset={dark} />
+    <img class={cls} src={src} alt={alt} width={width} height={height} loading={lazy ? "lazy" : undefined} decoding="async" />
+  </picture>
+) : (
+  <img class={cls} src={src} alt={alt} width={width} height={height} loading={lazy ? "lazy" : undefined} decoding="async" />
+)}

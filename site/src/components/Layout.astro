@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import type { Lang } from "../lib/content";
 import { asset } from "../lib/content";
+import Art from "./Art.astro";
 import { LANGS, T, t, url, BOT_URL, CHANNEL_URL, EMAIL, INSTAGRAM_URL } from "../lib/i18n";
 import rosette from "./rosette.txt?raw";
 
@@ -47,7 +48,7 @@ const ogImage = new URL(image ?? asset("/og.png"), Astro.site).href;
     <header class="site-header">
       <div class="wrap bar">
         <a class="brand" href={url(lang)} aria-label={s.fullName}>
-          <img class="logo" src={asset("/logo-cisa.png")} alt={s.name} width="56" height="56" />
+          <Art class="logo" src={asset("/logo-cisa.png")} alt={s.name} width={56} height={56} lazy={false} />
         </a>
         <nav class="langs" aria-label="Language">
           {LANGS.map((l) => (
@@ -67,7 +68,7 @@ const ogImage = new URL(image ?? asset("/og.png"), Astro.site).href;
     <footer class="site-footer">
       <div class="wrap foot">
         <div class="foot-brand">
-          <img class="logo small" src={asset("/logo-cisa.png")} alt="" width="44" height="44" />
+          <Art class="logo small" src={asset("/logo-cisa.png")} width={44} height={44} />
           <div>
             <p class="muted">{s.footerNote}</p>
           </div>
@@ -94,8 +95,8 @@ const ogImage = new URL(image ?? asset("/og.png"), Astro.site).href;
   .brand-text { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
   .brand-text strong { font-size: 1.1rem; font-weight: 700; }
   .brand-text small { color: var(--muted); font-size: .76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .logo { width: 56px; height: 56px; object-fit: contain; display: block; }
-  .logo.small { width: 44px; height: 44px; }
+  .brand :global(.logo), .foot-brand :global(.logo) { width: 56px; height: 56px; object-fit: contain; display: block; }
+  .foot-brand :global(.logo.small) { width: 44px; height: 44px; }
   .mark { width: 30px; height: 30px; flex: none; color: var(--madder); }
   .mark svg { width: 100%; height: 100%; }
   .mark.small { width: 26px; height: 26px; }

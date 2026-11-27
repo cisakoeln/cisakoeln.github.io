@@ -4,6 +4,7 @@
 import type { Item, Lang } from "../lib/content";
 import { titleFor } from "../lib/content";
 import { fmtPublished, itemUrl, digits } from "../lib/i18n";
+import Art from "./Art.astro";
 interface Props { episode: Item; lang: Lang; number?: number }
 const { episode: ep, lang, number } = Astro.props;
 const word = lang === "fa" ? "قسمت" : lang === "de" ? "Folge" : "Episode";
@@ -14,7 +15,7 @@ const listen = lang === "fa" ? "پخش" : lang === "de" ? "Abspielen" : "Play";
 ---
 <article class="player">
   <a class="cover" href={itemUrl(lang, ep)} tabindex="-1" aria-hidden="true">
-    {art ? <img src={art} alt="" loading="lazy" decoding="async" /> : null}
+    {art ? <Art src={art} /> : null}
   </a>
   <div class="meta">
     <span class="show">{show}{number ? ` · ${word} ${digits(number, lang)}` : ""}</span>
@@ -36,8 +37,8 @@ const listen = lang === "fa" ? "پخش" : lang === "de" ? "Abspielen" : "Play";
 
 <style>
   .player { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; box-shadow: 0 1px 3px rgb(0 0 0 / 5%); display: flex; flex-direction: column; gap: 12px; }
-  .cover { display: block; background: #fff; border-radius: 7px; }
-  .cover img { width: 100%; aspect-ratio: 16 / 10; object-fit: contain; }
+  .cover { display: block; background: var(--bg); border-radius: 7px; }
+  .cover :global(img) { width: 100%; aspect-ratio: 16 / 10; object-fit: contain; display: block; }
   .meta { padding: 0 6px; display: flex; flex-direction: column; gap: 2px; }
   .show { font-size: .8rem; font-weight: 700; color: var(--madder); }
   h3 { margin: 0; font-size: 1.08rem; font-weight: 600; }

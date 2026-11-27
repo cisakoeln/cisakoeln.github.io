@@ -10,6 +10,7 @@ import type { Item, Lang } from "../lib/content";
 import { all, upcoming, past, titleFor, bodyFor, renderBody, excerpt, isOver, asset, unbase } from "../lib/content";
 import Icon from "../components/Icon.astro";
 import Card from "../components/Card.astro";
+import Art from "../components/Art.astro";
 import rosette from "../components/rosette.txt?raw";
 import { LANGS, t, url, itemUrl, fmtDate, fmtPublished, BOT_URL, CHANNEL_URL, EMAIL, INSTAGRAM_URL } from "../lib/i18n";
 
@@ -75,7 +76,7 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
         <section class="hero">
           <div class="wrap center">
             <p class="label">{s.nextEvent}</p>
-            {next.thumb ? <img class="hero-art" src={next.thumb} alt={titleFor(next, lang)} /> : <Icon item={next} size={72} />}
+            {next.thumb ? <Art class="hero-art" src={next.thumb} alt={titleFor(next, lang)} lazy={false} /> : <Icon item={next} size={72} />}
             <h1><a class="plain" href={itemUrl(lang, next)}>{titleFor(next, lang)}</a></h1>
             <p class="when">{fmtDate(next.start!, lang, next.timeKnown)}{!next.timeKnown && ` · ${s.timeTba}`}{next.place && ` · ${next.place}`}</p>
             <div class="count"><Countdown event={next} lang={lang} /></div>
@@ -89,7 +90,7 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
       ) : (
         <section class="hero">
           <div class="wrap center">
-            <img class="hero-art" src={asset("/uploads/art/cisa.png")} alt={s.fullName} />
+            <Art class="hero-art" src={asset("/uploads/art/cisa.png")} alt={s.fullName} lazy={false} />
             <p class="links"><a class="button" href={BOT_URL} rel="noopener" target="_blank">{s.openBot}</a></p>
           </div>
         </section>
@@ -104,7 +105,7 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
 
       {episodes.length > 0 && (
         <section class="wrap section">
-          <div class="head"><h2 class="cast"><img src={asset("/uploads/art/mic.png")} alt="" />{lang === "fa" ? "سیزاکست" : "CISA Cast"}</h2><a class="more" href={url(lang, "podcast")}>{s.allEpisodes}</a></div>
+          <div class="head"><h2 class="cast"><Art src={asset("/uploads/art/mic.png")} />{lang === "fa" ? "سیزاکست" : "CISA Cast"}</h2><a class="more" href={url(lang, "podcast")}>{s.allEpisodes}</a></div>
           <div class="tiles">{episodes.slice(0, 3).map((ep) => <PlayerCard episode={ep} lang={lang} number={epNumber(ep)} />)}</div>
         </section>
       )}
@@ -158,7 +159,7 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
 
   {view === "podcast" && (
     <section class="wrap section">
-      <h1 class="cast"><img src={asset("/uploads/art/mic.png")} alt="" />{lang === "fa" ? "سیزاکست" : "CISA Cast"}</h1>
+      <h1 class="cast"><Art src={asset("/uploads/art/mic.png")} />{lang === "fa" ? "سیزاکست" : "CISA Cast"}</h1>
       <div class="tiles">{episodes.map((ep) => <PlayerCard episode={ep} lang={lang} number={epNumber(ep)} />)}</div>
     </section>
   )}
@@ -177,7 +178,7 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
   {item && body && (
     <article class="wrap section detail">
       <p><a class="back" href={view === "event" && isOver(item, now) ? url(lang, "events", "past") : url(lang, section!)}>{view === "event" && isOver(item, now) ? s.past : navLabel}</a></p>
-      {item.thumb && !item.images.length ? <img class="art-detail" src={item.thumb} alt="" /> : <Icon item={item} size={56} />}
+      {item.thumb && !item.images.length ? <Art class="art-detail" src={item.thumb} /> : <Icon item={item} size={56} />}
       <h1>{titleFor(item, lang)}</h1>
 
       {view === "event" ? (
@@ -231,11 +232,11 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
 </Layout>
 
 <style>
-  .hero-art { width: min(340px, 72vw); margin: 6px auto 0; display: block; }
+  .hero :global(.hero-art) { width: min(340px, 72vw); margin: 6px auto 0; display: block; }
   .hero h1 { margin-top: 6px; }
   .when { color: var(--muted); }
   .whisper { margin-top: 34px; font-size: .82rem; color: var(--muted); }
-  .hero { background: #fff; padding-block: clamp(72px, 12vw, 150px) clamp(56px, 8vw, 96px); }
+  .hero { background: var(--bg); padding-block: clamp(72px, 12vw, 150px) clamp(56px, 8vw, 96px); }
   .hero-mark { width: 54px; height: 54px; color: var(--madder); margin: 0 auto 28px; display: block; }
   .hero h1 { max-width: 16ch; margin-inline: auto; }
   .lead { font-size: 1.15rem; max-width: 46ch; margin-inline: auto; }
@@ -243,7 +244,7 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
   .next :global(.icon) { margin: 18px auto 6px; display: block; }
   .next h2 { margin-top: 10px; }
   .art-big { width: min(300px, 70vw); margin: 10px auto 0; display: block; }
-  .art-detail { width: min(340px, 80vw); margin: 22px 0 6px; }
+  .detail :global(.art-detail) { width: min(340px, 80vw); margin: 22px 0 6px; display: block; }
   .plain { color: var(--ink); }
   .count { margin: 36px 0 24px; }
   .count.start { margin: 28px 0 8px; }
@@ -253,7 +254,7 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
   .head h2 { margin: 0; }
   .telegram { background: var(--sand); border-top: 1px solid var(--line); }
   .cast { display: flex; align-items: center; gap: 10px; }
-  .cast img { width: 1.6em; height: 1.6em; }
+  .cast :global(img) { width: 1.6em; height: 1.6em; display: block; }
   .past-link { margin-top: 40px; }
   .past-list { list-style: none; padding: 0; margin: 24px 0 0; border-top: 1px solid var(--line); max-width: 760px; }
   .past-list li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }

@@ -2,6 +2,7 @@
 // Simple card: a picture on top (one symbol on a soft tinted square), title, a short line of text.
 import type { Item } from "../lib/content";
 import Icon from "./Icon.astro";
+import Art from "./Art.astro";
 interface Props { item: Item; href: string; title: string; text?: string; meta?: string; dim?: boolean }
 const { item, href, title, text, meta, dim = false } = Astro.props;
 const tint = { events: "t-green", posts: "t-blue", podcasts: "t-mix", gallery: "t-sand" }[item.kind];
@@ -11,7 +12,7 @@ const tint = { events: "t-green", posts: "t-blue", podcasts: "t-mix", gallery: "
     {item.images[0]
       ? <img class="art photo" src={item.images[0]} alt="" loading="lazy" decoding="async" />
       : item.thumb
-        ? <img class="art thumb" src={item.thumb} alt="" loading="lazy" decoding="async" />
+        ? <Art class="art thumb" src={item.thumb} />
         : <div class={`art ${tint}`}><Icon item={item} size={72} /></div>}
   </a>
   <div class="txt">
@@ -27,7 +28,7 @@ const tint = { events: "t-green", posts: "t-blue", podcasts: "t-mix", gallery: "
   .pic { display: block; }
   .art { aspect-ratio: 16 / 10; border-radius: 7px; display: grid; place-items: center; }
   .photo { width: 100%; object-fit: cover; }
-  .thumb { width: 100%; object-fit: contain; background: #fff; }
+  .thumb { width: 100%; object-fit: contain; background: var(--bg); display: block; }
   .t-green { background: linear-gradient(135deg, #f4efe4 0%, #e3eee6 100%); }
   .t-blue { background: linear-gradient(135deg, #f4efe4 0%, #e1eeee 100%); }
   .t-mix { background: linear-gradient(135deg, #e3eee6 0%, #e1ecee 100%); }
