@@ -20,7 +20,7 @@ export const T = {
     latestEpisode: "تازه‌ترین قسمت", allEpisodes: "همه قسمت‌ها", listen: "گوش دادن در",
     photos: "عکس‌ها", allPhotos: "همه عکس‌ها", photosIntro: "لحظه‌هایی از برنامه‌های سیزا. شما هم عکس دارید؟ در ربات «پیام به تیم» را بزنید و بفرستید.",
     days: "روز", hours: "ساعت", minutes: "دقیقه", seconds: "ثانیه",
-    startsIn: "مانده تا شروع", untilDay: "مانده تا روز برنامه", happening: "همین حالا در جریان است", over: "این رویداد به پایان رسیده",
+    startsIn: "مانده تا شروع", untilDay: "مانده تا روز برنامه", daysLeft: "روز مانده", happening: "همین حالا در جریان است", over: "این رویداد به پایان رسیده",
     timeTba: "ساعت به‌زودی اعلام می‌شود",
     register: "ثبت‌نام", map: "نقشه", calendar: "افزودن به تقویم", inChannel: "دیدن در کانال تلگرام",
     translated: "", back: "بازگشت",
@@ -42,7 +42,7 @@ export const T = {
     latestEpisode: "Latest episode", allEpisodes: "All episodes", listen: "Listen on",
     photos: "Photos", allPhotos: "All photos", photosIntro: "Moments from CISA events. Got photos? Open the bot, tap \"Message the team\" and send them.",
     days: "days", hours: "hours", minutes: "min", seconds: "sec",
-    startsIn: "until it starts", untilDay: "until the day", happening: "Happening now", over: "This event is over",
+    startsIn: "until it starts", untilDay: "until the day", daysLeft: "days to go", happening: "Happening now", over: "This event is over",
     timeTba: "time to be announced",
     register: "Register", map: "Map", calendar: "Add to calendar", inChannel: "View in Telegram channel",
     translated: "Translated from Persian", back: "Back",
@@ -64,7 +64,7 @@ export const T = {
     latestEpisode: "Neueste Folge", allEpisodes: "Alle Folgen", listen: "Anhören auf",
     photos: "Fotos", allPhotos: "Alle Fotos", photosIntro: "Momente von CISA-Events. Du hast Fotos? Öffne den Bot, tippe auf „Nachricht ans Team“ und schick sie uns.",
     days: "Tage", hours: "Std.", minutes: "Min.", seconds: "Sek.",
-    startsIn: "bis zum Beginn", untilDay: "bis zum Tag", happening: "Läuft gerade", over: "Dieses Event ist vorbei",
+    startsIn: "bis zum Beginn", untilDay: "bis zum Tag", daysLeft: "Tage noch", happening: "Läuft gerade", over: "Dieses Event ist vorbei",
     timeTba: "Uhrzeit folgt",
     register: "Anmelden", map: "Karte", calendar: "In den Kalender", inChannel: "Im Telegram-Kanal ansehen",
     translated: "Aus dem Persischen übersetzt", back: "Zurück",
@@ -104,7 +104,7 @@ function berlinParts(d: Date) {
 export function fmtDate(d: Date, lang: Lang, withTime = true, withWeekday = true): string {
   const { day, month, year, hour, minute } = berlinParts(d);
   const wd = new Intl.DateTimeFormat(WEEKDAY_LOCALE[lang], { timeZone: "Europe/Berlin", weekday: lang === "fa" ? "long" : "short" }).format(d);
-  const date = `${day}.${month}.${year}`;
+  const date = lang === "fa" ? `\u2066${day}.${month}.${year}\u2069` : `${day}.${month}.${year}`;
   let out: string;
   if (lang === "fa") out = `${withWeekday ? wd + " " : ""}${date}${withTime ? `، ساعت ${hour}:${minute}` : ""}`;
   else if (lang === "de") out = `${withWeekday ? wd + ", " : ""}${date}${withTime ? `, ${hour}:${minute} Uhr` : ""}`;

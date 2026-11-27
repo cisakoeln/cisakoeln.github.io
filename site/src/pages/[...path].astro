@@ -84,14 +84,12 @@ const description = item ? excerpt(bodyFor(item, lang).text, 160) : undefined;
                          : <a class="button" href={itemUrl(lang, next)}>{s.readMore}</a>}
               <a class="button light" href={BOT_URL} rel="noopener" target="_blank">{s.openBot}</a>
             </p>
-            <p class="whisper">{s.fullName}</p>
           </div>
         </section>
       ) : (
         <section class="hero">
           <div class="wrap center">
             <img class="hero-art" src={asset("/uploads/art/cisa.png")} alt={s.fullName} />
-            <p class="whisper">{s.fullName}</p>
             <p class="links"><a class="button" href={BOT_URL} rel="noopener" target="_blank">{s.openBot}</a></p>
           </div>
         </section>

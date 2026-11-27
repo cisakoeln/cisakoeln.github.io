@@ -5,7 +5,7 @@ import { t } from "../lib/i18n";
 interface Props { event: Item; lang: Lang }
 const { event, lang } = Astro.props;
 const s = t(lang);
-const units = [["d", s.days], ["h", s.hours], ["m", s.minutes], ["s", s.seconds]];
+const units = [["d", s.days]];
 ---
 <div class="countdown" data-start={event.start!.toISOString()} data-end={event.end?.toISOString() ?? ""}
      data-timeknown={event.timeKnown ? "1" : "0"} data-lang={lang}
@@ -16,12 +16,11 @@ const units = [["d", s.days], ["h", s.hours], ["m", s.minutes], ["s", s.seconds]
         {i > 0 && <span class="colon" aria-hidden="true">:</span>}
         <div class="unit">
           <div class="card"><b data-u={u}>--</b></div>
-          <span class="label">{label}</span>
         </div>
       </>
     ))}
   </div>
-  <p class="caption">{event.timeKnown ? s.startsIn : s.untilDay}</p>
+  <p class="caption">{s.daysLeft}</p>
 </div>
 
 <script>
@@ -54,11 +53,7 @@ const units = [["d", s.days], ["h", s.hours], ["m", s.minutes], ["s", s.seconds]
         ["d", "h", "m", "s"].forEach((u) => set(u, 0));
         return;
       }
-      const left = start - now;
-      set("d", Math.floor(left / 864e5));
-      set("h", Math.floor(left / 36e5) % 24);
-      set("m", Math.floor(left / 6e4) % 60);
-      set("s", Math.floor(left / 1e3) % 60);
+      set("d", Math.max(1, Math.ceil((start - now) / 864e5)));
     });
   }
   tick();

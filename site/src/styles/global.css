@@ -78,7 +78,8 @@ p { margin: 0 0 1em; }
 .button img { width: 22px; height: 22px; }
 
 /* Cards side by side */
-.tiles { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+.tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
+.tiles > * { flex: 0 1 330px; max-width: 100%; }   /* a lone card on the last row sits in the middle */
 
 .prose { max-width: 64ch; }
 .prose p { overflow-wrap: anywhere; }
